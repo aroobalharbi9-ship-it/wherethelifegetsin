@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Journal">
+<meta name="theme-color" content="#1e1a1f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
+<link rel="apple-touch-icon" sizes="76x76"   href="icons/icon-76.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<title>Where the Life Gets In — Your Anxiety Journal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#1e1a1f;--bg2:#252028;--card:#332b35;--card2:#3f3342;--text-dark:#e8ddd0;--text-mid:#c4b0a8;--text-light:#8a7a80;--accent:#a688c0;--accent2:#b05060;--cream:#2a2430;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);font-family:var(--sans);color:var(--text-dark);min-height:100vh;overflow-x:hidden}
+.journal-wrap{background:var(--bg);min-height:100vh;max-width:820px;margin:0 auto}
+.outcome-banner{background:linear-gradient(135deg,#2e2333 0%,#3a2a38 100%);padding:14px 20px;text-align:center}
+.outcome-banner p{color:rgba(255,255,255,0.92);font-size:13px;line-height:1.65;font-style:italic}
+.outcome-banner strong{color:#fff;font-style:normal}
+.nav-bar{background:var(--bg2);border-bottom:1px solid rgba(166,136,192,0.12);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:sticky;top:0;z-index:100}
+.nav-bar::-webkit-scrollbar{display:none}
+.nav-btn{padding:14px 13px;font-size:12px;font-family:var(--sans);color:var(--text-mid);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.page{display:none;padding:22px 18px 90px}
+.page.active{display:block}
+.page-title{font-family:var(--serif);font-size:22px;color:var(--accent);margin-bottom:6px}
+.page-sub{font-size:13px;color:var(--text-mid);margin-bottom:22px;line-height:1.7;font-style:italic}
+.soft-card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:14px}
+.soft-card.cream{background:var(--cream)}
+.soft-card h3{font-family:var(--serif);font-size:15px;color:var(--text-dark);margin-bottom:8px}
+.soft-card p{font-size:13px;color:var(--text-mid);line-height:1.75}
+.hero{background:var(--card);border-radius:18px;padding:26px 18px;text-align:center;margin-bottom:18px}
+.hero-title{font-family:var(--serif);font-size:24px;color:var(--text-dark);line-height:1.4;margin-bottom:10px}
+.hero-title em{color:var(--accent);font-style:italic}
+.hero-sub{font-size:13px;color:var(--text-mid);line-height:1.7;margin-bottom:14px}
+.flower-row{display:flex;justify-content:center;gap:10px;margin:12px 0;font-size:22px}
+.hero-name-input{background:var(--cream);border:1px solid rgba(139,94,139,0.35);border-radius:10px;padding:12px 16px;font-size:16px;font-family:var(--serif);color:var(--text-dark);text-align:center;width:220px;margin-top:14px;display:block;margin-left:auto;margin-right:auto;-webkit-appearance:none;border-radius:10px}
+.hero-greeting{font-family:var(--serif);font-size:15px;color:var(--accent);font-style:italic;min-height:22px;margin-top:10px}
+.step-grid{display:flex;flex-direction:column;gap:10px}
+.step-card{background:var(--cream);border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:14px;border-left:4px solid var(--accent)}
+.step-num{background:var(--accent);color:#1e1a1f;border-radius:50%;width:28px;height:28px;min-width:28px;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
+.step-card h4{font-size:13px;color:var(--text-dark);margin-bottom:4px;font-weight:600}
+.step-card p{font-size:12px;color:var(--text-mid);line-height:1.6}
+.when-badge{display:inline-block;background:rgba(166,136,192,0.15);color:var(--accent);border-radius:12px;padding:2px 9px;font-size:10px;margin-top:5px}
+.journal-textarea{background:var(--cream);border:1px solid rgba(166,136,192,0.18);border-radius:10px;padding:14px;font-size:16px;font-family:var(--sans);color:var(--text-dark);width:100%;resize:vertical;min-height:120px;line-height:1.8;-webkit-appearance:none}
+.journal-textarea::placeholder{color:var(--text-light);font-style:italic}
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-light);margin-bottom:8px;margin-top:18px}
+.prompt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.prompt-chip{background:var(--card);border:1px solid rgba(166,136,192,0.22);border-radius:20px;padding:8px 14px;font-size:12px;color:var(--text-mid);cursor:pointer;font-family:var(--sans);-webkit-appearance:none}
+.prompt-chip:active{background:var(--accent);color:white}
+.thought-block{background:var(--cream);border-radius:12px;padding:14px;margin-bottom:12px}
+.thought-block-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-light);margin-bottom:6px}
+.thought-cell{background:white;border:1px solid rgba(166,136,192,0.15);border-radius:8px;padding:10px;min-height:56px;font-size:15px;font-family:var(--sans);color:var(--text-dark);resize:none;width:100%;-webkit-appearance:none}
+.truth-row{display:flex;gap:8px;margin-top:8px}
+.truth-btn{flex:1;font-size:13px;padding:11px 8px;border-radius:8px;border:1.5px solid rgba(166,136,192,0.28);background:#231e26;color:var(--text-mid);cursor:pointer;font-family:var(--sans);-webkit-appearance:none}
+.truth-btn.selected-yes{background:#b05060;color:#e8ddd0;border-color:#b05060}
+.truth-btn.selected-no{background:#4a8868;color:#e8ddd0;border-color:#4a8868}
+.body-area-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.body-area{background:var(--card);border-radius:8px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border:2px solid transparent}
+.body-area.selected{border-color:var(--accent);background:rgba(166,136,192,0.18)}
+.body-area:active{background:var(--card2)}
+.body-area-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.body-area span{font-size:13px;color:var(--text-dark)}
+.check-item{display:flex;align-items:flex-start;gap:14px;padding:12px 8px;border-radius:8px;cursor:pointer;margin-bottom:4px}
+.check-item:active{background:rgba(166,136,192,0.1)}
+.check-box{width:24px;height:24px;min-width:24px;border:2px solid var(--card2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.check-box.checked{background:var(--accent);border-color:var(--accent);color:white}
+.check-label{font-size:13.5px;color:var(--text-mid);line-height:1.6}
+.breath-circle-wrap{display:flex;flex-direction:column;align-items:center;padding:24px 0}
+#breath-circle{width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(166,136,192,0.22) 0%,rgba(166,136,192,0.04) 70%);border:2px solid rgba(166,136,192,0.3);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:15px;color:var(--accent);cursor:pointer;margin-bottom:14px;text-align:center;padding:10px;user-select:none;-webkit-user-select:none}
+#breath-circle.expand{animation:breatheIn 4s forwards}
+#breath-circle.hold{transform:scale(1.3)}
+#breath-circle.shrink{animation:breatheOut 4s forwards}
+@keyframes breatheIn{to{transform:scale(1.3)}}
+@keyframes breatheOut{from{transform:scale(1.3)}to{transform:scale(1)}}
+#breath-label{font-size:14px;color:var(--text-mid);font-style:italic}
+#breath-count{font-size:12px;color:var(--text-light);margin-top:6px}
+.letter-paper{background:var(--cream);border-radius:14px;padding:22px;border:1px solid rgba(166,136,192,0.15)}
+.letter-start{font-family:var(--serif);font-size:15px;color:var(--accent2);margin-bottom:12px;font-style:italic}
+.affirmation-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.affirmation-card{background:var(--card);border-radius:10px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:58px}
+.affirmation-card:active{background:var(--card2)}
+.affirmation-card.highlighted{background:rgba(166,136,192,0.25)}
+.affirmation-card .dot{width:10px;height:10px;background:var(--accent);border-radius:50%;flex-shrink:0}
+.affirmation-card span{font-size:12.5px;color:var(--text-dark);line-height:1.5}
+.custom-affirm-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.custom-affirmation-input{background:var(--cream);border:1px solid rgba(166,136,192,0.22);border-radius:8px;padding:12px 14px;font-size:16px;font-family:var(--sans);color:var(--text-dark);flex:1;-webkit-appearance:none}
+.week-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.week-pill{background:var(--card);border-radius:20px;padding:9px 18px;font-size:13px;color:var(--text-mid);cursor:pointer;border:1.5px solid transparent;font-family:var(--sans);-webkit-appearance:none}
+.week-pill.active{background:var(--accent);color:#1e1a1f;border-color:var(--accent)}
+.progress-bars{display:flex;flex-direction:column;gap:16px;margin-bottom:20px}
+.progress-row{display:flex;flex-direction:column;gap:6px}
+.progress-row label{font-size:12px;color:var(--text-mid);display:flex;justify-content:space-between}
+.progress-track{height:40px;background:rgba(166,136,192,0.1);border-radius:10px;overflow:hidden;cursor:pointer;position:relative}
+.progress-fill{height:100%;background:var(--accent);border-radius:10px;transition:width 0.15s}
+.progress-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;color:var(--text-mid);pointer-events:none}
+.wins-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.win-card{background:var(--cream);border-radius:10px;padding:14px;border-left:3px solid var(--accent)}
+.win-card h4{font-size:11px;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.save-btn{background:var(--accent);color:#1a1420;border:none;border-radius:10px;padding:13px 24px;font-size:14px;font-family:var(--sans);cursor:pointer;margin-top:14px;-webkit-appearance:none;display:inline-block}
+.save-btn:active{opacity:0.8}
+.save-btn.secondary{background:var(--card2);color:var(--text-dark)}
+.save-btn.export-btn{background:#3a5a4a;color:#e8ddd0}
+.save-msg{font-size:13px;color:#5a9;margin-top:8px;display:none}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.final-box{background:var(--card);border-radius:18px;padding:28px 18px;text-align:center;margin-bottom:18px}
+.final-box .big-quote{font-family:var(--serif);font-size:16px;color:var(--text-dark);line-height:1.95;margin-bottom:16px}
+.proud-line{font-family:var(--serif);font-size:20px;color:var(--accent);font-style:italic}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col2 .soft-card{margin-bottom:0}
+.divider{border:none;border-top:1px solid rgba(166,136,192,0.12);margin:18px 0}
+.journal-date{font-family:var(--serif);font-size:14px;color:var(--text-mid);margin-bottom:10px;font-style:italic}
+.saved-letter-item{background:var(--card);border-radius:8px;padding:12px 14px;margin-bottom:8px;font-size:12px;color:var(--text-mid);font-style:italic}
+.mood-day{border-radius:6px;border:1px solid rgba(166,136,192,0.15);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-light);height:38px}
+@media(max-width:480px){.col2,.affirmation-grid,.wins-grid{grid-template-columns:1fr}.page{padding:16px 14px 100px}.hero{padding:22px 14px}.body-area-grid{grid-template-columns:1fr}.export-row{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="journal-wrap">
+<div class="outcome-banner"><p><strong>A soft, interactive space designed to help you calm your mind, understand your anxiety, and feel more in control</strong> — one small step at a time.</p></div>
+
+<div class="nav-bar">
+<button class="nav-btn active" onclick="goPage('welcome',this)">🌸 Your Space</button>
+<button class="nav-btn" onclick="goPage('howto',this)">📖 How to Use</button>
+<button class="nav-btn" onclick="goPage('daily',this)">📝 Daily</button>
+<button class="nav-btn" onclick="goPage('mood',this)">🎨 Mood</button>
+<button class="nav-btn" onclick="goPage('thoughts',this)">💭 Thoughts</button>
+<button class="nav-btn" onclick="goPage('body',this)">🫀 Body</button>
+<button class="nav-btn" onclick="goPage('breathe',this)">🌬 Breathe</button>
+<button class="nav-btn" onclick="goPage('emergency',this)">🆘 Emergency</button>
+<button class="nav-btn" onclick="goPage('letter',this)">💌 Letter</button>
+<button class="nav-btn" onclick="goPage('affirm',this)">✨ Affirmations</button>
+<button class="nav-btn" onclick="goPage('weekly',this)">📈 Weekly</button>
+<button class="nav-btn" onclick="goPage('note',this)">🌷 Note</button>
+</div>
+
+<!-- YOUR SPACE -->
+<div class="page active" id="page-welcome">
+<div class="hero">
+<div class="flower-row">🌸 🌺 💐 🌼 🌻</div>
+<div class="hero-title">This is <em>your</em> space.</div>
+<div class="hero-sub">No wrong answers. No pressure. No judgment.<br>Just you, your thoughts, and a little more room to breathe.</div>
+<input class="hero-name-input" id="name-input" placeholder="What's your name?" oninput="updateGreeting(this.value)" maxlength="30">
+<div class="hero-greeting" id="hero-greeting"></div>
+</div>
+<div class="col2">
+<div class="soft-card"><h3>💜 What your space helps you do</h3><p>✦ <strong>Feel calmer</strong> — guided breathing<br><br>✦ <strong>Stop overthinking</strong> — untangle anxious thoughts<br><br>✦ <strong>Handle anxiety</strong> — tools that meet you where you are<br><br>✦ <strong>Track your growth</strong> — week by week</p></div>
+<div class="soft-card"><h3>🌿 Your anxiety profile</h3>
+<div class="section-label" style="margin-top:0">When does it feel strongest?</div>
+<textarea class="journal-textarea" style="min-height:52px" placeholder="Morning? Social situations?..."></textarea>
+<div class="section-label">What has helped before?</div>
+<textarea class="journal-textarea" style="min-height:52px" placeholder="Walking, breathing, a friend..."></textarea>
+</div>
+</div>
+<div class="soft-card cream" style="text-align:center"><h3 style="margin-bottom:6px">You have survived 100% of your worst days.</h3><p style="font-style:italic;color:var(--accent)">And you are doing better than you think.</p></div>
+</div>
+
+<!-- HOW TO USE -->
+<div class="page" id="page-howto">
+<div class="page-title">How to use your space</div>
+<div class="page-sub">You don't need to use every section every day.</div>
+<div class="step-grid">
+<div class="step-card"><div class="step-num">1</div><div><h4>Start with Daily Check-in</h4><p>Open each morning. Two minutes is enough to check in with yourself.</p><span class="when-badge">Every morning</span></div></div>
+<div class="step-card"><div class="step-num">2</div><div><h4>Use Mood Tracker at night</h4><p>Tap today's date, color it with your dominant emotion. Patterns emerge over time.</p><span class="when-badge">Each evening</span></div></div>
+<div class="step-card"><div class="step-num">3</div><div><h4>Go to Emergency when overwhelmed</h4><p>Straight to Emergency. A checklist to bring you back to your body fast.</p><span class="when-badge">In difficult moments</span></div></div>
+<div class="step-card"><div class="step-num">4</div><div><h4>Use Thoughts when overthinking</h4><p>Write the thought. Ask if it's true. Write what you deserve to hear instead.</p><span class="when-badge">When spiralling</span></div></div>
+<div class="step-card"><div class="step-num">5</div><div><h4>Weekly Reflection on Sundays</h4><p>What improved? What still feels heavy? This is where growth becomes visible.</p><span class="when-badge">Once a week</span></div></div>
+<div class="step-card"><div class="step-num">6</div><div><h4>Write yourself a Letter</h4><p>On hard days or good ones. Saved letters stay here to return to.</p><span class="when-badge">As often as you need</span></div></div>
+</div>
+<div class="soft-card" style="margin-top:14px;background:rgba(166,136,192,0.1);text-align:center"><p style="font-family:Georgia,serif;font-size:15px;color:var(--accent);font-style:italic">Even one word matters.<br>Even one breath taken with intention counts.</p></div>
+</div>
+
+<!-- DAILY -->
+<div class="page" id="page-daily">
+<div class="page-title">Your daily check-in</div>
+<div class="page-sub">A soft moment with yourself. No right answers.</div>
+<div class="journal-date" id="today-date"></div>
+<div class="section-label" style="margin-top:0">How are you feeling right now?</div>
+<div class="prompt-chips">
+<button class="prompt-chip" onclick="addTo('daily-main','I feel ')">I feel...</button>
+<button class="prompt-chip" onclick="addTo('daily-main','My anxiety today is ')">Anxiety level</button>
+<button class="prompt-chip" onclick="addTo('daily-main','Something weighing on me: ')">What's heavy</button>
+<button class="prompt-chip" onclick="addTo('daily-main','I\'m grateful for: ')">Gratitude</button>
+<button class="prompt-chip" onclick="addTo('daily-main','My body feels ')">Body</button>
+<button class="prompt-chip" onclick="addTo('daily-main','I need ')">I need</button>
+</div>
+<textarea class="journal-textarea" id="daily-main" placeholder="Start writing... or just take a breath first." style="min-height:150px"></textarea>
+<hr class="divider">
+<div class="section-label">Three tiny wins from today</div>
+<textarea class="journal-textarea" id="daily-wins" placeholder="1. I got out of bed&#10;2. I drank water&#10;3. I opened this journal" style="min-height:88px"></textarea>
+<hr class="divider">
+<div class="section-label">One kind thing I can do for myself today</div>
+<textarea class="journal-textarea" id="daily-kind" placeholder="Rest without guilt. Take a walk. Say no..." style="min-height:68px"></textarea>
+<div class="export-row">
+<button class="save-btn" onclick="flashSave('daily')">Save entry</button>
+<button class="save-btn export-btn" onclick="exportDaily()">⬇ Export</button>
+</div>
+<div class="save-msg" id="save-daily">Saved 💜</div>
+</div>
+
+<!-- MOOD -->
+<div class="page" id="page-mood">
+<div class="page-title">Your mood tracker</div>
+<div class="page-sub">Tap a mood below, then tap a day to color it.</div>
+<div id="mood-grid"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px" id="legend"></div>
+<div class="section-label">Notes on your patterns</div>
+<textarea class="journal-textarea" id="mood-notes" placeholder="I feel most anxious on Mondays... I felt calmer when I went outside..." style="min-height:80px"></textarea>
+</div>
+
+<!-- THOUGHTS -->
+<div class="page" id="page-thoughts">
+<div class="page-title">Is it true, or is it anxiety?</div>
+<div class="page-sub">Your mind is trying to protect you — but not every thought tells the truth.</div>
+<div id="thought-rows"></div>
+<button class="save-btn secondary" onclick="addThoughtRow()" style="margin-top:4px">+ Add another thought</button>
+</div>
+
+<!-- BODY -->
+<div class="page" id="page-body">
+<div class="page-title">Where do you feel it?</div>
+<div class="page-sub">Anxiety speaks through your body first. Tap where you feel tension right now.</div>
+<div class="body-area-grid" id="body-areas"></div>
+<div class="section-label">What does it feel like there?</div>
+<textarea class="journal-textarea" id="body-notes" placeholder="Tight, fluttery, heavy, numb, buzzing..." style="min-height:90px"></textarea>
+<hr class="divider">
+<div class="soft-card"><h3>🌊 Progressive muscle release</h3><p>Start at your feet. Tense each muscle group for 5 seconds, then release. Move up: feet → calves → thighs → belly → hands → shoulders → face.</p></div>
+</div>
+
+<!-- BREATHE -->
+<div class="page" id="page-breathe">
+<div class="page-title">Come back to your breath</div>
+<div class="page-sub">Your breath is always with you. Even one intentional breath changes things.</div>
+<div class="breath-circle-wrap">
+<div id="breath-circle" onclick="startBreath()">Tap to begin</div>
+<div id="breath-label">Box breathing: in 4 · hold 4 · out 4</div>
+<div id="breath-count"></div>
+</div>
+<div class="col2">
+<div class="soft-card"><h3>🌬 4-7-8 breathing</h3><p>Inhale 4 counts. Hold 7. Exhale 8. Repeat 3–4 times. Calms the nervous system.</p></div>
+<div class="soft-card"><h3>🖐 5-finger breathing</h3><p>Trace up each finger breathing in, down breathing out. Five fingers, five breaths.</p></div>
+</div>
+<div class="section-label">How do you feel after breathing?</div>
+<textarea class="journal-textarea" id="breath-notes" placeholder="Lighter, calmer, still anxious but less so..." style="min-height:70px"></textarea>
+</div>
+
+<!-- EMERGENCY -->
+<div class="page" id="page-emergency">
+<div class="page-title">In case of emergency</div>
+<div class="page-sub">You are safe. You are not alone. Start anywhere on this list.</div>
+<div class="soft-card" style="background:rgba(176,80,96,0.15);margin-bottom:18px"><p style="font-family:Georgia,serif;font-size:16px;color:#d08090;font-style:italic;text-align:center">This will pass. You have survived every hard moment before this one.</p></div>
+<div id="emergency-list"></div>
+<hr class="divider">
+<div class="section-label">Write one sentence about what you're feeling right now</div>
+<textarea class="journal-textarea" id="emergency-notes" style="min-height:70px" placeholder="Right now I feel..."></textarea>
+</div>
+
+<!-- LETTER -->
+<div class="page" id="page-letter">
+<div class="page-title">A letter for the days I feel unlovable</div>
+<div class="page-sub">Write to yourself. Be soft. Be real. This is your space.</div>
+<div class="letter-paper">
+<div class="letter-start" id="letter-start">Hey you. I know this feels heavy...</div>
+<textarea class="journal-textarea" id="letter-text" placeholder="Write whatever comes. Nobody will read this but you..." style="min-height:200px;background:transparent;border:none;padding:0"></textarea>
+</div>
+<div class="section-label">Your saved letters</div>
+<div id="saved-letters"></div>
+<div class="export-row">
+<button class="save-btn" onclick="saveLetter()">Save this letter 💜</button>
+<button class="save-btn export-btn" onclick="exportLetters()">⬇ Export letters</button>
+</div>
+<div class="save-msg" id="save-letter">Letter saved.</div>
+</div>
+
+<!-- AFFIRMATIONS -->
+<div class="page" id="page-affirm">
+<div class="page-title">Things you deserve to hear</div>
+<div class="page-sub">Tap to highlight your favorites. These are truths anxiety tries to make you forget.</div>
+<div class="affirmation-grid" id="affirmation-grid"></div>
+<div class="section-label">Write your own</div>
+<div class="custom-affirm-row">
+<input class="custom-affirmation-input" id="custom-affirm" placeholder="I am...">
+<button class="save-btn" style="margin-top:0;white-space:nowrap;padding:13px 18px" onclick="addCustomAffirm()">Add it</button>
+</div>
+</div>
+
+<!-- WEEKLY -->
+<div class="page" id="page-weekly">
+<div class="page-title">Your weekly reflection</div>
+<div class="page-sub">Once a week, pause and look back. Growth isn't always loud.</div>
+<div class="section-label" style="margin-top:0">Which week?</div>
+<div class="week-pills" id="week-pills"></div>
+<div class="section-label">How did this week feel? (tap the bar)</div>
+<div class="progress-bars" id="progress-bars"></div>
+<div class="wins-grid">
+<div class="win-card"><h4>✦ What improved</h4><textarea class="journal-textarea" id="w-improved" placeholder="Even tiny shifts count..." style="min-height:80px;background:transparent;border:none;padding:0;font-size:14px"></textarea></div>
+<div class="win-card" style="border-color:var(--card2)"><h4 style="color:var(--card2)">✦ Still feels heavy</h4><textarea class="journal-textarea" id="w-heavy" placeholder="It's okay to name it..." style="min-height:80px;background:transparent;border:none;padding:0;font-size:14px"></textarea></div>
+</div>
+<div class="section-label">What am I proud of this week?</div>
+<textarea class="journal-textarea" id="w-proud" placeholder="I showed up. I asked for help. I rested..." style="min-height:80px"></textarea>
+<div class="section-label">One intention for next week</div>
+<textarea class="journal-textarea" id="w-intention" placeholder="Next week I want to..." style="min-height:60px"></textarea>
+<div class="export-row">
+<button class="save-btn" onclick="flashSave('weekly')">Save reflection</button>
+<button class="save-btn export-btn" onclick="exportWeekly()">⬇ Export</button>
+</div>
+<div class="save-msg" id="save-weekly">Reflection saved 💜</div>
+</div>
+
+<!-- NOTE -->
+<div class="page" id="page-note">
+<div class="final-box">
+<div class="flower-row">🌸 🌺 🌼</div>
+<div class="big-quote">Thank you for trusting this space.<br>I hope you leave feeling even a little bit lighter — or at least more understood.</div>
+<p style="font-size:13px;color:var(--text-mid);line-height:1.85;margin-bottom:18px">You don't have to be perfect. You don't have to be healed.<br>You just have to keep choosing to try again.</p>
+<div class="proud-line">I'm proud of you. 💜</div>
+</div>
+<div class="col2">
+<div class="soft-card"><h3>🌱 Growth I've noticed</h3><textarea class="journal-textarea" id="growth-notes" placeholder="Ways I've grown. Moments I was brave..." style="min-height:90px;background:rgba(42,36,48,0.8)"></textarea></div>
+<div class="soft-card"><h3>🤍 What I'm releasing</h3><textarea class="journal-textarea" id="release-notes" placeholder="Guilt I'm letting go. Things I can't control..." style="min-height:90px;background:rgba(42,36,48,0.8)"></textarea></div>
+</div>
+<div class="soft-card cream" style="margin-top:6px"><h3>📞 If things feel too heavy</h3><p>This journal is a companion, not a replacement for support. Please reach out to a trusted person, a therapist, or a crisis line. You deserve real help.</p></div>
+<div class="export-row" style="margin-top:8px">
+<button class="save-btn export-btn" onclick="exportAll()">⬇ Export everything</button>
+</div>
+</div>
+
+</div>
+<script>
+'use strict';
+var MOODS=[{name:'Calm',color:'#7ab8e0'},{name:'Happy',color:'#f5d76e'},{name:'Motivated',color:'#f0a020'},{name:'Hopeful',color:'#7bbf7b'},{name:'Frustrated',color:'#c44444'},{name:'Overwhelmed',color:'#9b6bbf'},{name:'Anxious',color:'#e08060'},{name:'Numb',color:'#888888'},{name:'Empty',color:'#cccccc'},{name:'Drained',color:'#7a8a8a'},{name:'Tender',color:'#e0a0b8'},{name:'Grateful',color:'#8acc88'}];
+var EMERGENCY_ITEMS=['Breathe in for 4, hold for 4, exhale for 4 (repeat 3x)','Name 5 things you can see right now','Drink a glass of water slowly','Touch something soft or grounding','Put both feet flat on the floor and feel them','Repeat quietly: "This will pass."','Write one sentence about what you\'re feeling','Go sit by a window or step outside','Visualise a place where you\'ve felt completely safe','Watch or listen to something that brings comfort'];
+var AFFIRMATIONS=["I'm not too much","I don't have to earn rest","I can be anxious and still be loved","My feelings are valid even if no one sees them","I am doing better than I think","I can start again today","My worth is not my productivity","I am allowed to take up space","Healing is not linear — and that's okay","I survived every hard day before this one"];
+var BODY_AREAS=[{name:'Chest',color:'#c44444'},{name:'Stomach',color:'#e08060'},{name:'Throat',color:'#9b6bbf'},{name:'Head',color:'#e0a0b8'},{name:'Shoulders',color:'#7ab8e0'},{name:'Jaw',color:'#f0a020'},{name:'Hands',color:'#7bbf7b'},{name:'Legs',color:'#7a8a8a'}];
+var PROGRESS_ITEMS=[{label:'Anxiety level',low:'Low',high:'High',val:40},{label:'Sleep quality',low:'Poor',high:'Great',val:60},{label:'Moments of calm',low:'Few',high:'Many',val:50},{label:'Self-compassion',low:'Struggled',high:'Felt it',val:55}];
+var moodData={},selectedMood=0,customAffirmations=[],savedLetters=[];
+var bRunning=false,bPhase=0,breathCycles=0,breathTimer=null;
+var progressVals=PROGRESS_ITEMS.map(function(p){return p.val});
+
+// ── PWA: localStorage persistence ──────────────────────────────────────────
+var LS_KEY = 'wtlgi_journal_v1';
+
+function saveAll(){
+  try{
+    var data={
+      moodData:moodData,
+      customAffirmations:customAffirmations,
+      savedLetters:savedLetters,
+      progressVals:progressVals,
+      userName:userName,
+      daily_main:gv('daily-main'),
+      daily_wins:gv('daily-wins'),
+      daily_kind:gv('daily-kind'),
+      mood_notes:gv('mood-notes'),
+      body_notes:gv('body-notes'),
+      breath_notes:gv('breath-notes'),
+      emergency_notes:gv('emergency-notes'),
+      w_improved:gv('w-improved'),
+      w_heavy:gv('w-heavy'),
+      w_proud:gv('w-proud'),
+      w_intention:gv('w-intention'),
+      growth_notes:gv('growth-notes'),
+      release_notes:gv('release-notes'),
+      activeWeek:activeWeek
+    };
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+  }catch(e){console.log('Save error',e);}
+}
+
+function loadAll(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(!raw)return;
+    var data=JSON.parse(raw);
+    if(data.moodData) moodData=data.moodData;
+    if(data.customAffirmations) customAffirmations=data.customAffirmations;
+    if(data.savedLetters) savedLetters=data.savedLetters;
+    if(data.progressVals) progressVals=data.progressVals;
+    if(data.userName){userName=data.userName; var ni=document.getElementById('name-input'); if(ni)ni.value=userName; updateGreeting(userName);}
+    if(data.activeWeek) activeWeek=data.activeWeek;
+    var fields={
+      'daily-main':data.daily_main,'daily-wins':data.daily_wins,'daily-kind':data.daily_kind,
+      'mood-notes':data.mood_notes,'body-notes':data.body_notes,'breath-notes':data.breath_notes,
+      'emergency-notes':data.emergency_notes,'w-improved':data.w_improved,'w-heavy':data.w_heavy,
+      'w-proud':data.w_proud,'w-intention':data.w_intention,'growth-notes':data.growth_notes,
+      'release-notes':data.release_notes
+    };
+    Object.keys(fields).forEach(function(id){var el=document.getElementById(id);if(el&&fields[id])el.value=fields[id];});
+  }catch(e){console.log('Load error',e);}
+}
+
+// Auto-save on any input change
+document.addEventListener('input', function(e){
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT') saveAll();
+});
+
+// Save when app goes to background (iOS)
+document.addEventListener('visibilitychange',function(){if(document.hidden)saveAll();});
+window.addEventListener('pagehide',function(){saveAll();});
+window.addEventListener('beforeunload',function(){saveAll();});
+
+var userName='',activeWeek=0;
+
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+function addTo(id,text){var el=document.getElementById(id);el.value+=text;el.focus();}
+function flashSave(name){var m=document.getElementById('save-'+name);m.style.display='block';setTimeout(function(){m.style.display='none'},2500);}
+function updateGreeting(val){
+  userName=val.trim();
+  document.getElementById('hero-greeting').textContent=userName?'Welcome, '+userName+'. This space is yours.':'';
+  var ls=document.getElementById('letter-start');
+  if(ls)ls.textContent=userName?'Hey '+userName+'. I know this feels heavy...':'Hey you. I know this feels heavy...';
+}
+document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+function buildMoodGrid(){
+  var html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">';
+  for(var d=1;d<=31;d++){var c=moodData['d'+d]?MOODS[moodData['d'+d]-1].color:'rgba(166,136,192,0.08)';html+='<div class="mood-day" style="background:'+c+'" onclick="setMood('+d+')">'+d+'</div>';}
+  html+='</div>';
+  document.getElementById('mood-grid').innerHTML=html;
+  document.getElementById('legend').innerHTML=MOODS.map(function(m,i){return '<div onclick="selectMood('+(i+1)+')" style="display:flex;align-items:center;gap:5px;cursor:pointer;padding:7px 10px;border-radius:16px;border:2px solid '+(selectedMood===i+1?m.color:'transparent')+';background:'+(selectedMood===i+1?m.color+'22':'transparent')+'"><div style="width:10px;height:10px;border-radius:50%;background:'+m.color+'"></div><span style="font-size:12px;color:var(--text-mid)">'+m.name+'</span></div>';}).join('');
+}
+function selectMood(i){selectedMood=i;buildMoodGrid();}
+function setMood(d){if(!selectedMood)return;moodData['d'+d]=selectedMood;buildMoodGrid();}
+buildMoodGrid();
+
+function addThoughtRow(){
+  var div=document.createElement('div');div.className='thought-block';
+  div.innerHTML='<div class="thought-block-label">Anxious thought</div><textarea class="thought-cell" placeholder="Write the anxious thought exactly as it sounds..."></textarea><div class="thought-block-label" style="margin-top:10px">Is it 100% true?</div><div class="truth-row"><button class="truth-btn" onclick="setTruth(this,\'yes\')">Yes, it\'s true</button><button class="truth-btn" onclick="setTruth(this,\'no\')">No, it\'s not</button></div><div class="thought-block-label" style="margin-top:10px">What I deserve to hear instead</div><textarea class="thought-cell" placeholder="A kinder, truer thought..."></textarea>';
+  document.getElementById('thought-rows').appendChild(div);
+}
+function setTruth(btn,val){btn.closest('.truth-row').querySelectorAll('.truth-btn').forEach(function(b){b.className='truth-btn'});btn.className='truth-btn selected-'+val;}
+addThoughtRow();addThoughtRow();addThoughtRow();
+
+BODY_AREAS.forEach(function(a){
+  var d=document.createElement('div');d.className='body-area';
+  d.innerHTML='<div class="body-area-dot" style="background:'+a.color+'"></div><span>'+a.name+'</span>';
+  d.addEventListener('click',function(){d.classList.toggle('selected')});
+  document.getElementById('body-areas').appendChild(d);
+});
+
+EMERGENCY_ITEMS.forEach(function(item){
+  var div=document.createElement('div');div.className='check-item';
+  div.innerHTML='<div class="check-box"></div><div class="check-label">'+item+'</div>';
+  var cb=div.querySelector('.check-box');
+  div.addEventListener('click',function(){cb.classList.toggle('checked');cb.textContent=cb.classList.contains('checked')?'✓':'';});
+  document.getElementById('emergency-list').appendChild(div);
+});
+
+function buildAffirmations(){document.getElementById('affirmation-grid').innerHTML=AFFIRMATIONS.concat(customAffirmations).map(function(a){return '<div class="affirmation-card" onclick="this.classList.toggle(\'highlighted\')"><div class="dot"></div><span>'+a+'</span></div>';}).join('');}
+buildAffirmations();
+function addCustomAffirm(){var inp=document.getElementById('custom-affirm');if(!inp.value.trim())return;customAffirmations.push(inp.value.trim());inp.value='';buildAffirmations();}
+
+var phases=[{label:'Breathe in...',cls:'expand',dur:4000},{label:'Hold...',cls:'hold',dur:4000},{label:'Breathe out...',cls:'shrink',dur:4000},{label:'Hold...',cls:'hold',dur:4000}];
+function startBreath(){
+  if(bRunning){clearTimeout(breathTimer);bRunning=false;var c=document.getElementById('breath-circle');c.className='';c.textContent='Tap to begin';document.getElementById('breath-label').textContent='Box breathing: in 4 \u00b7 hold 4 \u00b7 out 4';document.getElementById('breath-count').textContent='';return;}
+  bRunning=true;breathCycles=0;bPhase=0;runBreath();
+}
+function runBreath(){
+  if(!bRunning)return;var p=phases[bPhase];var c=document.getElementById('breath-circle');
+  c.className=p.cls;c.textContent=p.dur/1000+'s';
+  document.getElementById('breath-label').textContent=p.label;
+  if(bPhase===phases.length-1)breathCycles++;
+  document.getElementById('breath-count').textContent=breathCycles>0?'Cycle '+breathCycles+' \u00b7 tap to stop':'Tap to stop';
+  bPhase=(bPhase+1)%phases.length;breathTimer=setTimeout(runBreath,p.dur);
+}
+
+function saveLetter(){var t=document.getElementById('letter-text').value.trim();if(!t)return;savedLetters.push({text:t,preview:t.slice(0,90)+(t.length>90?'...':''),date:new Date().toLocaleDateString()});document.getElementById('letter-text').value='';renderLetters();flashSave('letter');}
+function renderLetters(){document.getElementById('saved-letters').innerHTML=savedLetters.map(function(l){return '<div class="saved-letter-item">"'+l.preview+'" <span style="color:var(--text-light);font-style:normal;font-size:11px">'+l.date+'</span></div>';}).join('');}
+
+['Week 1','Week 2','Week 3','Week 4'].forEach(function(w,i){
+  var btn=document.createElement('button');btn.className='week-pill'+(i===0?' active':'');
+  btn.textContent=w;
+  btn.addEventListener('click',function(){document.querySelectorAll('.week-pill').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');activeWeek=i;});
+  document.getElementById('week-pills').appendChild(btn);
+});
+
+PROGRESS_ITEMS.forEach(function(item,idx){
+  var row=document.createElement('div');row.className='progress-row';
+  row.innerHTML='<label><span>'+item.label+'</span><span style="color:var(--accent);font-size:11px">'+item.low+' \u2190 \u2192 '+item.high+'</span></label><div class="progress-track" id="pt-'+idx+'"><div class="progress-fill" id="pf-'+idx+'" style="width:'+item.val+'%"></div><span class="progress-pct" id="pl-'+idx+'">'+item.val+'%</span></div>';
+  document.getElementById('progress-bars').appendChild(row);
+  var track=document.getElementById('pt-'+idx);
+  function upd(clientX){var rect=track.getBoundingClientRect();var pct=Math.round(Math.max(0,Math.min(100,(clientX-rect.left)/rect.width*100)));progressVals[idx]=pct;document.getElementById('pf-'+idx).style.width=pct+'%';document.getElementById('pl-'+idx).textContent=pct+'%';}
+  track.addEventListener('click',function(e){upd(e.clientX);});
+  track.addEventListener('touchstart',function(e){e.preventDefault();upd(e.touches[0].clientX);},{passive:false});
+  track.addEventListener('touchmove',function(e){e.preventDefault();upd(e.touches[0].clientX);},{passive:false});
+});
+
+function gv(id){return(document.getElementById(id)||{}).value||'';}
+function dl(filename,content){
+  try{var a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(content);a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+  catch(e){alert('To save your entries: copy the text and paste into Notes app.');}
+}
+function exportDaily(){var d=new Date().toLocaleDateString();dl('journal-daily.txt','MY ANXIETY JOURNAL — DAILY\n'+d+'\n\nHOW I\'M FEELING\n'+gv('daily-main')+'\n\nTHREE WINS\n'+gv('daily-wins')+'\n\nKIND THING\n'+gv('daily-kind'));}
+function exportLetters(){if(!savedLetters.length){alert('No letters saved yet.');return;}var t='MY LETTERS TO MYSELF\n\n';savedLetters.forEach(function(l){t+='['+l.date+']\n'+l.text+'\n\n';});dl('my-letters.txt',t);}
+function exportWeekly(){var d=new Date().toLocaleDateString();var t='WEEKLY REFLECTION — Week '+(activeWeek+1)+'\n'+d+'\n\n';PROGRESS_ITEMS.forEach(function(item,i){t+=item.label+': '+progressVals[i]+'%\n';});t+='\nWhat improved:\n'+gv('w-improved')+'\n\nStill heavy:\n'+gv('w-heavy')+'\n\nProud of:\n'+gv('w-proud')+'\n\nIntention:\n'+gv('w-intention');dl('weekly.txt',t);}
+// Load saved data on start
+document.addEventListener('DOMContentLoaded',function(){loadAll();buildMoodGrid();buildAffirmations();renderLetters();});
+
+function exportAll(){
+  var d=new Date().toLocaleDateString();
+  var t='MY ANXIETY JOURNAL\n'+(userName?'Name: '+userName+'\n':'')+d+'\n'+'='.repeat(40)+'\n\n';
+  t+='DAILY\n'+gv('daily-main')+'\nWins:\n'+gv('daily-wins')+'\nKind thing:\n'+gv('daily-kind')+'\n\n';
+  t+='WEEKLY\n';PROGRESS_ITEMS.forEach(function(item,i){t+=item.label+': '+progressVals[i]+'%\n';});
+  t+='\nImproved:\n'+gv('w-improved')+'\nHeavy:\n'+gv('w-heavy')+'\nProud:\n'+gv('w-proud')+'\nIntention:\n'+gv('w-intention')+'\n\n';
+  if(savedLetters.length){t+='LETTERS\n';savedLetters.forEach(function(l){t+='['+l.date+']\n'+l.text+'\n\n';});}
+  t+='NOTES\nMood: '+gv('mood-notes')+'\nBody: '+gv('body-notes')+'\nBreathing: '+gv('breath-notes')+'\nGrowth: '+gv('growth-notes')+'\nReleasing: '+gv('release-notes');
+  dl('anxiety-journal.txt',t);
+}
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('service-worker.js')
+      .then(function(reg){console.log('SW registered:',reg.scope);})
+      .catch(function(err){console.log('SW error:',err);});
+  });
+}
+</script>
+</body>
+</html>
